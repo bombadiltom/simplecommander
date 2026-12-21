@@ -4,9 +4,9 @@
      */
     "general": {
         /**
-        * Selected theme name. Defaults includes three: "Modern", "Classic", "Dark".
+        * Selected theme name. Defaults includes: "Light", "Dark", "Classic".
         */
-        "theme": "Modern",
+        "theme": "Classic",
         
         /**
          * Show/hide toolbar
@@ -328,7 +328,7 @@
         },
         
         /**
-         * Panel layout settings. By default layout N2 is used.
+         * Panel layout settings. By default layout N3 ("Full") is used.
          */
         "layout": {
             "layouts_v1": [
@@ -543,8 +543,8 @@
     "themes": {
         "automaticSwitching": {
             "enabled": true,
-            "light": "Light",
-            "dark": "Dark"
+            "light": "Classic",
+            "dark": "Classic"
         },
         "themes_v1": [
                       {

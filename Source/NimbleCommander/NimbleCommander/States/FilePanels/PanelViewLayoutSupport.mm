@@ -240,9 +240,13 @@ const std::shared_ptr<const PanelViewLayout> PanelViewLayoutsStorage::LastResort
     return l;
 }
 
+// SimpleCommander: new panels use the third layout ("Full" in the stock list), falling back to earlier ones if it is
+// disabled or missing.
+static constexpr int g_DefaultLayoutIndex = 2;
+
 const std::shared_ptr<const PanelViewLayout> PanelViewLayoutsStorage::DefaultLayout() const
 {
-    for( int i = 1; i >= 0; --i )
+    for( int i = g_DefaultLayoutIndex; i >= 0; --i )
         if( auto l = GetLayout(i) )
             if( !l->is_disabled() )
                 return l;
@@ -251,7 +255,7 @@ const std::shared_ptr<const PanelViewLayout> PanelViewLayoutsStorage::DefaultLay
 
 int PanelViewLayoutsStorage::DefaultLayoutIndex() const
 {
-    for( int i = 1; i >= 0; --i )
+    for( int i = g_DefaultLayoutIndex; i >= 0; --i )
         if( const auto l = GetLayout(i) )
             if( !l->is_disabled() )
                 return i;
