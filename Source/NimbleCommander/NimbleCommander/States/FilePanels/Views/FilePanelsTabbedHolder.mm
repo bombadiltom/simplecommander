@@ -14,6 +14,86 @@
 #include <vector>
 
 static const CGFloat g_VolumesBarHeight = 24.;
+static const CGFloat g_VolumeButtonHeight = 20.;
+static const CGFloat g_VolumeButtonPadding = 12.; // extra width around the icon and title
+
+// A volume button drawn with the colors and font the current theme defines for the file panels' tabs.
+@interface NCPanelVolumeButton : NSButton
+@property(nonatomic, strong) id<NCPanelTabBarThemeProvider> themeProvider;
+- (void)applyTheme;
+@end
+
+@implementation NCPanelVolumeButton {
+    bool m_Hovered;
+    NSTrackingArea *m_TrackingArea;
+}
+
+@synthesize themeProvider;
+
+- (NSSize)intrinsicContentSize
+{
+    const NSSize size = super.intrinsicContentSize;
+    return NSMakeSize(size.width + g_VolumeButtonPadding, g_VolumeButtonHeight);
+}
+
+- (void)updateTrackingAreas
+{
+    [super updateTrackingAreas];
+    if( m_TrackingArea )
+        [self removeTrackingArea:m_TrackingArea];
+    m_TrackingArea = [[NSTrackingArea alloc]
+        initWithRect:NSZeroRect
+             options:NSTrackingMouseEnteredAndExited | NSTrackingActiveInKeyWindow | NSTrackingInVisibleRect
+               owner:self
+            userInfo:nil];
+    [self addTrackingArea:m_TrackingArea];
+}
+
+- (void)mouseEntered:(NSEvent *) [[maybe_unused]] _event
+{
+    m_Hovered = true;
+    self.needsDisplay = true;
+}
+
+- (void)mouseExited:(NSEvent *) [[maybe_unused]] _event
+{
+    m_Hovered = false;
+    self.needsDisplay = true;
+}
+
+- (void)drawRect:(NSRect)_dirty_rect
+{
+    NSColor *background = nil;
+    if( self.state == NSControlStateValueOn )
+        // Always the "active" selection color: in some themes (e.g. Classic) the inactive one equals the bar's
+        // background, which would hide which volume a panel is on whenever the window isn't in front.
+        background = self.themeProvider.selectedKeyWndActiveBackgroundColor;
+    else if( m_Hovered )
+        background = self.themeProvider.regularKeyWndHoverBackgroundColor;
+    if( background ) {
+        [background set];
+        [[NSBezierPath bezierPathWithRoundedRect:self.bounds xRadius:4. yRadius:4.] fill];
+    }
+    [super drawRect:_dirty_rect];
+}
+
+- (void)applyTheme
+{
+    NSMutableParagraphStyle *const paragraph = [[NSMutableParagraphStyle alloc] init];
+    paragraph.lineBreakMode = NSLineBreakByTruncatingTail;
+    paragraph.alignment = NSTextAlignmentCenter;
+    NSDictionary *const attributes = @{
+        NSFontAttributeName: self.themeProvider.font,
+        NSForegroundColorAttributeName: self.themeProvider.textColor,
+        NSParagraphStyleAttributeName: paragraph
+    };
+    self.attributedTitle = [[NSAttributedString alloc] initWithString:self.attributedTitle.string
+                                                           attributes:attributes];
+    [self invalidateIntrinsicContentSize];
+    self.needsDisplay = true;
+}
+
+@end
 
 @implementation NCPanelVolumesBar {
     NSStackView *m_Stack;
@@ -24,11 +104,16 @@ static const CGFloat g_VolumesBarHeight = 24.;
 
 @synthesize onVolumeSelected;
 
-- (instancetype)initWithFrame:(NSRect)_frame themeProvider:(id<NCPanelTabBarThemeProvider>)_theme
+- (instancetype)initWithFrame:(NSRect)_frame themesManager:(nc::ThemesManager &)_themes_manager
 {
     self = [super initWithFrame:_frame];
     if( self ) {
-        m_Theme = _theme;
+        // An own provider, as each provider holds only one change observation (the tab bar has the other one).
+        m_Theme = [[NCPanelTabBarThemeProviderImpl alloc] initWithThemesManager:_themes_manager];
+        __weak NCPanelVolumesBar *weak_self = self;
+        [m_Theme observeChangesWith:^{
+          [weak_self applyTheme];
+        }];
         self.translatesAutoresizingMaskIntoConstraints = false;
 
         m_Stack = [[NSStackView alloc] initWithFrame:NSMakeRect(0, 0, 100, g_VolumesBarHeight)];
@@ -84,10 +169,18 @@ static const CGFloat g_VolumesBarHeight = 24.;
 
 - (void)drawRect:(NSRect) [[maybe_unused]] _dirty_rect
 {
-    [m_Theme.regularNotKeyWndBackgroundColor set];
+    [m_Theme.regularKeyWndBackgroundColor set];
     NSRectFill(self.bounds);
     [m_Theme.separatorColor set];
     NSRectFill(NSMakeRect(0, 0, self.bounds.size.width, 1));
+}
+
+- (void)applyTheme
+{
+    for( NSView *view in m_Stack.views )
+        if( auto button = nc::objc_cast<NCPanelVolumeButton>(view) )
+            [button applyTheme];
+    self.needsDisplay = true;
 }
 
 - (void)onVolumesChanged:(NSNotification *) [[maybe_unused]] _notification
@@ -116,15 +209,15 @@ static const CGFloat g_VolumesBarHeight = 24.;
             continue;
 
         const auto rep = VolumeFormatter::Render(Formatter::RenderEverything, *volume);
-        NSButton *const button = [NSButton buttonWithTitle:rep.menu_title ? rep.menu_title : @""
-                                                     image:rep.menu_icon ? rep.menu_icon : [NSImage new]
-                                                    target:self
-                                                    action:@selector(onVolumeButtonClicked:)];
-        button.bezelStyle = NSBezelStyleAccessoryBar;
+        NCPanelVolumeButton *const button = [[NCPanelVolumeButton alloc] initWithFrame:NSZeroRect];
         [button setButtonType:NSButtonTypePushOnPushOff];
-        button.showsBorderOnlyWhileMouseInside = true;
-        button.controlSize = NSControlSizeSmall;
-        button.font = [NSFont systemFontOfSize:NSFont.smallSystemFontSize];
+        button.bordered = false;
+        button.title = rep.menu_title ? rep.menu_title : @"";
+        button.image = rep.menu_icon;
+        button.target = self;
+        button.action = @selector(onVolumeButtonClicked:);
+        button.themeProvider = m_Theme;
+        [button applyTheme];
         button.imagePosition = NSImageLeading;
         button.imageScaling = NSImageScaleProportionallyDown;
         button.toolTip = rep.menu_tooltip;
@@ -236,7 +329,7 @@ static const CGFloat g_VolumesBarHeight = 24.;
 
         m_VolumesBarShown = false;
         m_VolumesBar = [[NCPanelVolumesBar alloc] initWithFrame:NSMakeRect(0, 0, 100, g_VolumesBarHeight)
-                                                  themeProvider:m_TabBar.themeProvider];
+                                                  themesManager:_themes_manager];
 
         [self doLayout];
     }
