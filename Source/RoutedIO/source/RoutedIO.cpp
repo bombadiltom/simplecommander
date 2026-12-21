@@ -237,10 +237,17 @@ bool RoutedIO::TurnOn()
             }
         }
         else {
-            // the helper is not current + we can't ask it to remove itself. protocol/signing probs?
-            // anyway, can't go this way, no turning routing on
-            Log::Error("Failed to communicate with an outdated helper.");
-            return false;
+            // The outdated helper refuses to talk to us (e.g. it checks for another client signature or name), so it
+            // can't remove itself. Installing the bundled one over it with SMJobBless replaces it all the same.
+            Log::Warn("Failed to communicate with an outdated helper, reinstalling it.");
+            if( m_Connection ) {
+                xpc_release(m_Connection);
+                m_Connection = nullptr;
+            }
+            if( !AskToInstallHelper() ) {
+                Log::Error("Failed to install the privileged helper.");
+                return false;
+            }
         }
     }
 
