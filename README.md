@@ -31,6 +31,23 @@ Based on Nimble Commander 1.9.0 (upstream commit `16cbd2d8f`). Changes since the
 
 See [WHATS_NEW.md](WHATS_NEW.md) for the release notes and the [Git history](https://github.com/bombadiltom/simplecommander/commits/main).
 
+## Installation
+
+Install with [Homebrew](https://brew.sh):
+
+```bash
+brew tap bombadiltom/tap
+brew trust --cask bombadiltom/tap/simplecommander
+brew install --cask bombadiltom/tap/simplecommander
+```
+
+Homebrew only loads casks from third-party taps once you trust them, which is what the `brew trust` line does.
+Or download the `.dmg` from the [latest release](https://github.com/bombadiltom/simplecommander/releases/latest)
+and drag SimpleCommander to Applications.
+Both are signed with a Developer ID and notarized by Apple, so the app opens without warnings.
+
+More about the app: [www.idiotentruppe.de/apps/simplecommander](https://www.idiotentruppe.de/apps/simplecommander/)
+
 ## Documentation
 
 The user guide of Nimble Commander also applies to SimpleCommander: [Help.md](Docs/Help.md).
