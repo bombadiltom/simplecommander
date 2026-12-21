@@ -21,7 +21,7 @@ static PosixIOInterface &IOWrappedCreateProxy();
 PosixIOInterface &RoutedIO::Direct = IODirectCreateProxy();
 PosixIOInterface &RoutedIO::Default = IOWrappedCreateProxy();
 
-static const char *g_HelperLabel = "info.filesmanager.Files.PrivilegedIOHelperV2";
+static const char *g_HelperLabel = "io.github.bombadiltom.SimpleCommander.PrivilegedIOHelper";
 static CFStringRef g_HelperLabelCF = base::CFStringCreateWithUTF8StringNoCopy(g_HelperLabel);
 
 static const char *AuthRCToString(OSStatus _rc) noexcept;
@@ -289,6 +289,20 @@ bool RoutedIO::AuthenticateAsAdmin()
     if( m_AuthenticatedAsAdmin ) {
         Log::Debug("Already authenticated");
         return true;
+    }
+
+    // SimpleCommander: prefer Touch ID (falls back to the account password inside the same system panel).
+    switch( AuthenticateDeviceOwner() ) {
+        case DeviceOwnerAuthResult::Success:
+            Log::Info("Successfully authenticated the device owner");
+            m_AuthenticatedAsAdmin = true;
+            return true;
+        case DeviceOwnerAuthResult::Failed:
+            Log::Error("RoutedIO::AuthenticateAsAdmin(): the device owner authentication failed or was cancelled");
+            return false;
+        case DeviceOwnerAuthResult::Unavailable:
+            Log::Warn("RoutedIO::AuthenticateAsAdmin(): LocalAuthentication is unavailable, asking for admin password");
+            break;
     }
 
     // Request to auth as admin

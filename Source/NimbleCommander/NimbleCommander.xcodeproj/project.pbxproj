@@ -339,8 +339,8 @@
 		CFC706602B4983020045D2C9 /* Sparkle.framework in CopyFiles */ = {isa = PBXBuildFile; fileRef = CFC706462B497F5C0045D2C9 /* Sparkle.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		CFC706612B4983190045D2C9 /* LetsMove.framework in Copy Files */ = {isa = PBXBuildFile; fileRef = CFC706482B497F6A0045D2C9 /* LetsMove.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		CFC706622B49831B0045D2C9 /* Sparkle.framework in Copy Files */ = {isa = PBXBuildFile; fileRef = CFC706462B497F5C0045D2C9 /* Sparkle.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
-		CFC7066A2B4986080045D2C9 /* info.filesmanager.Files.PrivilegedIOHelperV2 in CopyFiles */ = {isa = PBXBuildFile; fileRef = CFC705DF2B497D1A0045D2C9 /* info.filesmanager.Files.PrivilegedIOHelperV2 */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
-		CFC7066B2B4986150045D2C9 /* info.filesmanager.Files.PrivilegedIOHelperV2 in CopyFiles */ = {isa = PBXBuildFile; fileRef = CFC705DF2B497D1A0045D2C9 /* info.filesmanager.Files.PrivilegedIOHelperV2 */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
+		CFC7066A2B4986080045D2C9 /* io.github.bombadiltom.SimpleCommander.PrivilegedIOHelper in CopyFiles */ = {isa = PBXBuildFile; fileRef = CFC705DF2B497D1A0045D2C9 /* io.github.bombadiltom.SimpleCommander.PrivilegedIOHelper */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
+		CFC7066B2B4986150045D2C9 /* io.github.bombadiltom.SimpleCommander.PrivilegedIOHelper in CopyFiles */ = {isa = PBXBuildFile; fileRef = CFC705DF2B497D1A0045D2C9 /* io.github.bombadiltom.SimpleCommander.PrivilegedIOHelper */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
 		CFC7066D2B49AF480045D2C9 /* LetsMove.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = CFC706482B497F6A0045D2C9 /* LetsMove.framework */; };
 		CFC7066E2B49AF6D0045D2C9 /* Sparkle.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = CFC706462B497F5C0045D2C9 /* Sparkle.framework */; };
 		CFC762782D3C53B6000498AA /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = CFC762772D3C53B6000498AA /* Localizable.xcstrings */; };
@@ -443,7 +443,7 @@
 			containerPortal = CF69CF961DA2003C00992B84 /* RoutedIO.xcodeproj */;
 			proxyType = 1;
 			remoteGlobalIDString = CF69CFB31DA209F000992B84;
-			remoteInfo = info.filesmanager.Files.PrivilegedIOHelperV2;
+			remoteInfo = io.github.bombadiltom.SimpleCommander.PrivilegedIOHelper;
 		};
 		CF5BF7132BF2B3330057C92E /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -457,7 +457,7 @@
 			containerPortal = CF69CF961DA2003C00992B84 /* RoutedIO.xcodeproj */;
 			proxyType = 1;
 			remoteGlobalIDString = CF69CFB31DA209F000992B84;
-			remoteInfo = info.filesmanager.Files.PrivilegedIOHelperV2;
+			remoteInfo = io.github.bombadiltom.SimpleCommander.PrivilegedIOHelper;
 		};
 		CF5BF7DC2C0B8D230057C92E /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -569,7 +569,7 @@
 			containerPortal = CF69CF961DA2003C00992B84 /* RoutedIO.xcodeproj */;
 			proxyType = 2;
 			remoteGlobalIDString = CF69CFB41DA209F000992B84;
-			remoteInfo = info.filesmanager.Files.PrivilegedIOHelperV2;
+			remoteInfo = io.github.bombadiltom.SimpleCommander.PrivilegedIOHelper;
 		};
 		CFC705E02B497D1A0045D2C9 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -840,7 +840,7 @@
 			dstPath = Contents/Library/LaunchServices;
 			dstSubfolderSpec = 1;
 			files = (
-				CFC7066B2B4986150045D2C9 /* info.filesmanager.Files.PrivilegedIOHelperV2 in CopyFiles */,
+				CFC7066B2B4986150045D2C9 /* io.github.bombadiltom.SimpleCommander.PrivilegedIOHelper in CopyFiles */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -862,7 +862,7 @@
 			dstPath = Contents/Library/LaunchServices;
 			dstSubfolderSpec = 1;
 			files = (
-				CFC7066A2B4986080045D2C9 /* info.filesmanager.Files.PrivilegedIOHelperV2 in CopyFiles */,
+				CFC7066A2B4986080045D2C9 /* io.github.bombadiltom.SimpleCommander.PrivilegedIOHelper in CopyFiles */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -2206,7 +2206,7 @@
 		CFC705D92B497D190045D2C9 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				CFC705DF2B497D1A0045D2C9 /* info.filesmanager.Files.PrivilegedIOHelperV2 */,
+				CFC705DF2B497D1A0045D2C9 /* io.github.bombadiltom.SimpleCommander.PrivilegedIOHelper */,
 				CFC705E12B497D1A0045D2C9 /* libRoutedIO.a */,
 				CFC705E32B497D1A0045D2C9 /* RoutedIOResources.bundle */,
 			);
@@ -2448,7 +2448,7 @@
 					};
 					CF6D997C196675290077B146 = {
 						CreatedOnToolsVersion = 6.0;
-						DevelopmentTeam = AC5SJT236H;
+						DevelopmentTeam = K6QN2C7Q55;
 						ProvisioningStyle = Manual;
 						SystemCapabilities = {
 							com.apple.InAppPurchase = {
@@ -2463,7 +2463,7 @@
 						ProvisioningStyle = Manual;
 					};
 					CFC5121016C4BD3D00D247EE = {
-						DevelopmentTeam = AC5SJT236H;
+						DevelopmentTeam = K6QN2C7Q55;
 						ProvisioningStyle = Manual;
 						SystemCapabilities = {
 							com.apple.HardenedRuntime = {
@@ -2656,10 +2656,10 @@
 			remoteRef = CFC705D72B497D110045D2C9 /* PBXContainerItemProxy */;
 			sourceTree = BUILT_PRODUCTS_DIR;
 		};
-		CFC705DF2B497D1A0045D2C9 /* info.filesmanager.Files.PrivilegedIOHelperV2 */ = {
+		CFC705DF2B497D1A0045D2C9 /* io.github.bombadiltom.SimpleCommander.PrivilegedIOHelper */ = {
 			isa = PBXReferenceProxy;
 			fileType = "compiled.mach-o.executable";
-			path = info.filesmanager.Files.PrivilegedIOHelperV2;
+			path = io.github.bombadiltom.SimpleCommander.PrivilegedIOHelper;
 			remoteRef = CFC705DE2B497D1A0045D2C9 /* PBXContainerItemProxy */;
 			sourceTree = BUILT_PRODUCTS_DIR;
 		};
@@ -3289,7 +3289,7 @@
 		};
 		CF5BF7122BF2B32A0057C92E /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
-			name = info.filesmanager.Files.PrivilegedIOHelperV2;
+			name = io.github.bombadiltom.SimpleCommander.PrivilegedIOHelper;
 			targetProxy = CF5BF7112BF2B32A0057C92E /* PBXContainerItemProxy */;
 		};
 		CF5BF7142BF2B3330057C92E /* PBXTargetDependency */ = {
@@ -3299,7 +3299,7 @@
 		};
 		CF5BF7162BF2B3330057C92E /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
-			name = info.filesmanager.Files.PrivilegedIOHelperV2;
+			name = io.github.bombadiltom.SimpleCommander.PrivilegedIOHelper;
 			targetProxy = CF5BF7152BF2B3330057C92E /* PBXContainerItemProxy */;
 		};
 		CFC706272B497E470045D2C9 /* PBXTargetDependency */ = {
@@ -3723,7 +3723,7 @@
 				CODE_SIGN_IDENTITY = "Mac Developer";
 				CODE_SIGN_STYLE = Manual;
 				CONFIGURATION_BUILD_DIR = "$(BUILD_DIR)/$(CONFIGURATION)$(EFFECTIVE_PLATFORM_NAME)_MAS_Free";
-				DEVELOPMENT_TEAM = AC5SJT236H;
+				DEVELOPMENT_TEAM = K6QN2C7Q55;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GCC_PREPROCESSOR_DEFINITIONS = (
 					"$(inherited)",
@@ -3743,7 +3743,7 @@
 				CODE_SIGN_IDENTITY = "3rd Party Mac Developer Application";
 				CODE_SIGN_STYLE = Manual;
 				CONFIGURATION_BUILD_DIR = "$(BUILD_DIR)/$(CONFIGURATION)$(EFFECTIVE_PLATFORM_NAME)_MAS_Free";
-				DEVELOPMENT_TEAM = AC5SJT236H;
+				DEVELOPMENT_TEAM = K6QN2C7Q55;
 				GCC_PREPROCESSOR_DEFINITIONS = (
 					"$(inherited)",
 					"__NC_VERSION_MAS__=1",
@@ -3765,7 +3765,7 @@
 					"__NC_VERSION_NONMAS__=1",
 				);
 				INFOPLIST_FILE = "NimbleCommander/Resources/NimbleCommander-NonMAS-Info.plist";
-				PRODUCT_BUNDLE_IDENTIFIER = info.filesmanager.Files;
+				PRODUCT_BUNDLE_IDENTIFIER = io.github.bombadiltom.SimpleCommander;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 			};
 			name = Debug;
@@ -3780,7 +3780,7 @@
 					"__NC_VERSION_NONMAS__=1",
 				);
 				INFOPLIST_FILE = "NimbleCommander/Resources/NimbleCommander-NonMAS-Info.plist";
-				PRODUCT_BUNDLE_IDENTIFIER = info.filesmanager.Files;
+				PRODUCT_BUNDLE_IDENTIFIER = io.github.bombadiltom.SimpleCommander;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 			};
 			name = Release;
@@ -3806,16 +3806,16 @@
 				CODE_SIGN_IDENTITY = "Developer ID Application";
 				CODE_SIGN_STYLE = Manual;
 				CONFIGURATION_BUILD_DIR = "$(BUILD_DIR)/$(CONFIGURATION)$(EFFECTIVE_PLATFORM_NAME)_NonMAS_Trial";
-				DEVELOPMENT_TEAM = AC5SJT236H;
+				DEVELOPMENT_TEAM = K6QN2C7Q55;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GCC_PREPROCESSOR_DEFINITIONS = (
 					"$(inherited)",
 					"__NC_VERSION_NONMAS__=1",
 				);
 				INFOPLIST_FILE = "NimbleCommander/Resources/NimbleCommander-NonMAS-Info.plist";
-				PRODUCT_BUNDLE_IDENTIFIER = info.filesmanager.Files;
-				PRODUCT_NAME = "Nimble Commander";
-				PROVISIONING_PROFILE_SPECIFIER = "NC NonMAS Developer ID";
+				PRODUCT_BUNDLE_IDENTIFIER = io.github.bombadiltom.SimpleCommander;
+				PRODUCT_NAME = SimpleCommander;
+				PROVISIONING_PROFILE_SPECIFIER = "";
 			};
 			name = Debug;
 		};
@@ -3826,16 +3826,16 @@
 				CODE_SIGN_IDENTITY = "Developer ID Application";
 				CODE_SIGN_STYLE = Manual;
 				CONFIGURATION_BUILD_DIR = "$(BUILD_DIR)/$(CONFIGURATION)$(EFFECTIVE_PLATFORM_NAME)_NonMAS_Trial";
-				DEVELOPMENT_TEAM = AC5SJT236H;
+				DEVELOPMENT_TEAM = K6QN2C7Q55;
 				ENABLE_HARDENED_RUNTIME = YES;
 				GCC_PREPROCESSOR_DEFINITIONS = (
 					"$(inherited)",
 					"__NC_VERSION_NONMAS__=1",
 				);
 				INFOPLIST_FILE = "NimbleCommander/Resources/NimbleCommander-NonMAS-Info.plist";
-				PRODUCT_BUNDLE_IDENTIFIER = info.filesmanager.Files;
-				PRODUCT_NAME = "Nimble Commander";
-				PROVISIONING_PROFILE_SPECIFIER = "NC NonMAS Developer ID";
+				PRODUCT_BUNDLE_IDENTIFIER = io.github.bombadiltom.SimpleCommander;
+				PRODUCT_NAME = SimpleCommander;
+				PROVISIONING_PROFILE_SPECIFIER = "";
 			};
 			name = Release;
 		};

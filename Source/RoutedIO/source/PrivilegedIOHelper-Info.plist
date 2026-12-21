@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
 	<key>CFBundleIdentifier</key>
-	<string>info.filesmanager.Files.PrivilegedIOHelperV2</string>
+	<string>io.github.bombadiltom.SimpleCommander.PrivilegedIOHelper</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
@@ -12,7 +12,7 @@
 	<string>1.0</string>
 	<key>SMAuthorizedClients</key>
 	<array>
-		<string>identifier info.filesmanager.Files and certificate leaf[subject.CN] = "Developer ID Application: Mikhail Kazakov (AC5SJT236H)"</string>
+		<string>identifier io.github.bombadiltom.SimpleCommander and certificate leaf[subject.CN] = "Developer ID Application: Tom Lorenz (K6QN2C7Q55)"</string>
 	</array>
 </dict>
 </plist>

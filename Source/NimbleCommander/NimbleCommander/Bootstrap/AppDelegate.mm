@@ -108,6 +108,7 @@ static nc::config::ConfigImpl *g_NetworkConnectionsConfig = nullptr;
 static nc::utility::TemporaryFileStorageImpl *g_TemporaryFileStorage = nullptr;
 
 static const auto g_ConfigForceFn = "general.alwaysUseFnKeysAsFunctional";
+static const auto g_ConfigStartInAdminMode = "general.startInAdminMode";
 static const auto g_ConfigExternalToolsList = "externalTools.tools_v1";
 static const auto g_ConfigLayoutsList = "filePanel.layout.layouts_v1";
 static const auto g_ConfigSelectedTheme = "general.theme";
@@ -396,16 +397,21 @@ static NCAppDelegate *g_Me = nil;
 
     // Non-MAS version extended logic below:
     if( !nc::base::AmISandboxed() ) {
-        // setup Sparkle updater stuff
-        NSMenuItem *item = [[NSMenuItem alloc] init];
-        item.title = NSLocalizedString(@"Check for Updates...",
-                                       "Menu item title for check if any Nimble Commander updates are available");
-        item.target = NCBootstrapSharedSUUpdaterInstance();
-        item.action = NCBootstrapSUUpdaterAction();
-        [[NSApp.mainMenu itemAtIndex:0].submenu insertItem:item atIndex:1];
+        // SimpleCommander: no Sparkle updater - the official update feed would replace this build with the
+        // upstream Nimble Commander, which is signed by a different developer and uses a different privileged helper.
 
         if( GlobalConfig().GetBool(g_ConfigForceFn) )
             nc::utility::FunctionalKeysPass::Instance().Enable(); // accessibility - remapping functional keys FnXX
+
+        // SimpleCommander: optionally start in admin mode. Deferred so the main window is up before the system asks
+        // for Touch ID / the password. A cancelled confirmation simply leaves admin mode off, without a warning.
+        if( GlobalConfig().GetBool(g_ConfigStartInAdminMode) )
+            dispatch_to_main_queue([] {
+                using nc::routedio::RoutedIO;
+                if( RoutedIO::Instance().Enabled() || !RoutedIO::Instance().TurnOn() )
+                    return;
+                NCAppDelegate.me.dock.SetAdminBadge(true);
+            });
 
         PFMoveToApplicationsFolderIfNecessary();
     }

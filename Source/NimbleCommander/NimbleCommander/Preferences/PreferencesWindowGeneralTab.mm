@@ -23,8 +23,42 @@ using namespace std::literals;
     [super loadView];
     if( !nc::base::AmISandboxed() ) {
         self.FSAccessResetButton.enabled = false;
+        [self addAdminModeOption];
     }
     [self.view layoutSubtreeIfNeeded];
+}
+
+// SimpleCommander: "Admin Mode: [x] Turn on at startup" row below the existing ones, bound to the config directly.
+- (void)addAdminModeOption
+{
+    NSView *const view = self.view;
+
+    NSTextField *const label = [NSTextField
+        labelWithString:NSLocalizedStringFromTable(@"Admin Mode:", @"Preferences", "Label of the admin mode option")];
+    label.alignment = NSTextAlignmentRight;
+    label.translatesAutoresizingMaskIntoConstraints = false;
+    [view addSubview:label];
+
+    NSButton *const checkbox = [NSButton
+        checkboxWithTitle:NSLocalizedStringFromTable(@"Turn on at startup (confirm with Touch ID or password)",
+                                                     @"Preferences",
+                                                     "Checkbox for turning on admin mode when the app starts")
+                   target:nil
+                   action:nil];
+    checkbox.translatesAutoresizingMaskIntoConstraints = false;
+    [checkbox bind:NSValueBinding toObject:NSApp withKeyPath:@"delegate.config.general.startInAdminMode" options:nil];
+    [view addSubview:checkbox];
+
+    [NSLayoutConstraint activateConstraints:@[
+        [checkbox.leadingAnchor constraintEqualToAnchor:self.FSAccessResetButton.leadingAnchor],
+        [checkbox.topAnchor constraintEqualToAnchor:self.FSAccessResetButton.bottomAnchor constant:16.],
+        [checkbox.trailingAnchor constraintLessThanOrEqualToAnchor:view.trailingAnchor constant:-20.],
+        [label.trailingAnchor constraintEqualToAnchor:self.FSAccessLabel.trailingAnchor],
+        [label.firstBaselineAnchor constraintEqualToAnchor:checkbox.firstBaselineAnchor],
+    ]];
+
+    // The preferences window sizes itself to the tab's view, so make room for the new row.
+    [view setFrameSize:NSMakeSize(view.frame.size.width, view.frame.size.height + 34.)];
 }
 
 - (NSString *)identifier

@@ -22,6 +22,12 @@
          * Show/hide the volumes bar above each file panel
          */
         "showVolumesBar": true,
+
+        /**
+         * Turn on admin mode (privileged file operations) when the app starts.
+         * Asks to confirm with Touch ID or the account password once per launch.
+         */
+        "startInAdminMode": true,
         
         /**
          * Force NC to treat incoming FnXX keys as functional ones, not multimedia controls

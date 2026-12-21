@@ -1,5 +1,6 @@
 // Copyright (C) 2021 Michael Kazakov. Subject to GNU General Public License version 3.
 #include "Internal.h"
+#include <LocalAuthentication/LocalAuthentication.h>
 #include <Base/CommonPaths.h>
 #include <filesystem>
 
@@ -44,6 +45,28 @@ std::string MessageInstallHelperApp() noexcept
     return NSLocalizedString(@"INSTALL_HELPER_APP_PROMPT",
                              "Prompt used when asking user installed the privileged helper")
         .UTF8String;
+}
+
+
+DeviceOwnerAuthResult AuthenticateDeviceOwner() noexcept
+{
+    LAContext *const context = [[LAContext alloc] init];
+    NSError *error = nil;
+    if( ![context canEvaluatePolicy:LAPolicyDeviceOwnerAuthentication error:&error] )
+        return DeviceOwnerAuthResult::Unavailable;
+
+    // The system shows its own Touch ID / password panel, so blocking this thread while waiting is fine - the same
+    // way AuthorizationCreate() blocks.
+    __block bool success = false;
+    const dispatch_semaphore_t done = dispatch_semaphore_create(0);
+    [context evaluatePolicy:LAPolicyDeviceOwnerAuthentication
+            localizedReason:@"turn on Admin Mode"
+                      reply:^(BOOL _success, [[maybe_unused]] NSError *_error) {
+                        success = _success;
+                        dispatch_semaphore_signal(done);
+                      }];
+    dispatch_semaphore_wait(done, DISPATCH_TIME_FOREVER);
+    return success ? DeviceOwnerAuthResult::Success : DeviceOwnerAuthResult::Failed;
 }
 
 } // namespace nc::routedio

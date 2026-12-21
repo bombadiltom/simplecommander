@@ -3,14 +3,14 @@
 <plist version="1.0">
 <dict>
 	<key>AssociatedBundleIdentifiers</key>
-	<string>info.filesmanager.Files</string>
+	<string>io.github.bombadiltom.SimpleCommander</string>
 	<key>Label</key>
-	<string>info.filesmanager.Files.PrivilegedIOHelperV2</string>
+	<string>io.github.bombadiltom.SimpleCommander.PrivilegedIOHelper</string>
 	<key>RunAtLoad</key>
 	<true/>
 	<key>MachServices</key>
 	<dict>
-		<key>info.filesmanager.Files.PrivilegedIOHelperV2</key>
+		<key>io.github.bombadiltom.SimpleCommander.PrivilegedIOHelper</key>
 		<true/>
 	</dict>
 </dict>
