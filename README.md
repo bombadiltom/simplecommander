@@ -10,7 +10,7 @@ It runs natively on Apple Silicon and Intel Macs (macOS 12 or later).
 > It is not affiliated with or endorsed by the original author.
 > Please report problems with SimpleCommander here, not to the Nimble Commander project.
 
-![](Docs/nc.png)
+![SimpleCommander with its default settings: Classic theme, Full view and the volumes bar](Docs/simplecommander.png)
 
 ## Changes compared to Nimble Commander
 
@@ -18,16 +18,18 @@ Based on Nimble Commander 1.9.0 (upstream commit `16cbd2d8f`). Changes since the
 
 * **Volumes bar** – a row of buttons above each file panel, one per mounted volume, like the drive bar in
   Total Commander. Clicking a button opens that volume in the panel; the current volume is highlighted.
-  View > Show/Hide Volumes Bar turns it on or off.
+  View > Show/Hide Volumes Bar turns it on or off. It uses the colors of the active theme.
 * **Copy Name / Copy Path** – both are always shown in the file context menu (Copy Path used to be hidden behind ⌥).
+* **Classic look by default** – the Classic theme (also for automatic light/dark switching) and the Full view are
+  the defaults, and the Name column in list views stretches to the full panel width.
 * **Admin Mode at startup** – Admin Mode (privileged file operations) can turn on automatically when the app starts,
   confirmed with Touch ID or the account password. Settings > General > Admin Mode.
-* **Own identity** – new app name, bundle identifier (`io.github.bombadiltom.SimpleCommander`) and privileged helper,
+* **Own identity** – new app name, app icon, bundle identifier (`io.github.bombadiltom.SimpleCommander`) and privileged helper,
   so SimpleCommander can be installed next to Nimble Commander without conflicts.
 * **No automatic updates** – the upstream Sparkle update feed is removed, since it would replace SimpleCommander
   with Nimble Commander.
 
-The full list of changes is in the [Git history](https://github.com/bombadiltom/simplecommander/commits/main).
+See [WHATS_NEW.md](WHATS_NEW.md) for the release notes and the [Git history](https://github.com/bombadiltom/simplecommander/commits/main).
 
 ## Documentation
 
@@ -69,8 +71,7 @@ Both builds are universal binaries (Apple Silicon and Intel).
 
 ## Contributing
 
-Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for the coding guidelines inherited from
-Nimble Commander.
+Contributions are welcome, including ones written with the help of LLMs. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 

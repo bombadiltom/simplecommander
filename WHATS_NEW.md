@@ -1,3 +1,23 @@
+# What's New in SimpleCommander
+
+SimpleCommander is a fork of Nimble Commander. Its own changes are listed first; the Nimble Commander releases it is
+based on follow below.
+
+## SimpleCommander, first release (21 Dec 2026)
+Based on Nimble Commander 1.9.0.
+- New app name, app icon and bundle identifier, so SimpleCommander can be installed next to Nimble Commander.
+- Notarized by Apple: the downloaded app opens on any Mac (Apple silicon and Intel) without Gatekeeper warnings.
+- Added a volumes bar above each file panel: one button per mounted volume, the current one highlighted, drawn in the
+  colors of the active theme. View > Show/Hide Volumes Bar turns it on or off.
+- Added Copy Name and Copy Path to the file context menu; Copy Path is no longer hidden behind the Option key.
+- Admin Mode can turn on at startup, confirmed once with Touch ID or the account password
+  (Settings > General > Admin Mode). It is on by default.
+- The privileged helper is no longer reinstalled, with a password prompt, when only its signature changed.
+- The Classic theme is now the default, also for automatic light/dark switching.
+- New panels use the Full view by default.
+- In list views the Name column stretches to the full panel width.
+- Removed the automatic update check, as the Nimble Commander update feed would replace SimpleCommander.
+
 # What's New in Nimble Commander
 
 ## Version 1.9.0 (1 Nov 2026)
