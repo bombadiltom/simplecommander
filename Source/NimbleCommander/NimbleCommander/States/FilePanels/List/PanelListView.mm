@@ -23,6 +23,7 @@
 #include "PanelListViewTableView.h"
 #include "PanelListViewTagsView.h"
 #include <algorithm>
+#include <cmath>
 
 #include <swiftToCxx/_SwiftCxxInteroperability.h>
 #include <NimbleCommanderCommon-Swift.h>
@@ -60,6 +61,7 @@ static NSString *ToKindIdentifier(PanelListViewColumns _kind) noexcept;
 
 @implementation NCPanelListView {
     NSScrollView *m_ScrollView;
+    bool m_StretchingNameColumn;
     PanelListViewTableView *m_TableView;
     data::Model *m_Data;
     __weak PanelView *m_PanelView;
@@ -329,6 +331,11 @@ static NSString *ToKindIdentifier(PanelListViewColumns _kind) noexcept;
 {
     if( m_TableView.headerView.resizedColumn < 0 )
         return;
+
+    if( m_TableView.tableColumns[m_TableView.headerView.resizedColumn] != m_NameColumn )
+        dispatch_async(dispatch_get_main_queue(), ^{
+          [self stretchNameColumnToFit];
+        });
 
     [self.panelView notifyAboutPresentationLayoutChange];
     [m_TableView setNeedsDisplay:true];
@@ -857,6 +864,7 @@ static View *RetrieveOrSpawnView(NSTableView *_tv, NSString *_identifier)
     m_AssignedLayout = _layout;
     [self calculateItemLayout];
     [self placeSortIndicator];
+    [self stretchNameColumnToFit];
 }
 
 - (void)onDataSortingHasChanged
@@ -1016,6 +1024,37 @@ static View *RetrieveOrSpawnView(NSTableView *_tv, NSString *_identifier)
 - (void)frameDidChange
 {
     [self notifyLastColumnToRedraw];
+}
+
+- (void)layout
+{
+    [super layout];
+    [self stretchNameColumnToFit];
+}
+
+// SimpleCommander: the Name column takes all the width the other columns leave, so the list always spans the
+// whole panel (like in Total Commander) instead of ending in an empty area. Other columns keep their widths.
+- (void)stretchNameColumnToFit
+{
+    if( m_StretchingNameColumn || ![m_TableView.tableColumns containsObject:m_NameColumn] )
+        return;
+
+    const CGFloat available = m_ScrollView.contentView.bounds.size.width;
+    if( available <= 0. )
+        return;
+
+    CGFloat others = 0.;
+    for( NSTableColumn *column in m_TableView.tableColumns )
+        if( column != m_NameColumn )
+            others += column.width;
+
+    const CGFloat width = std::clamp(std::floor(available - others), m_NameColumn.minWidth, m_NameColumn.maxWidth);
+    if( std::abs(m_NameColumn.width - width) < 1. )
+        return;
+
+    m_StretchingNameColumn = true;
+    m_NameColumn.width = width;
+    m_StretchingNameColumn = false;
 }
 
 - (BOOL)tableView:(NSTableView *) [[maybe_unused]] tableView
