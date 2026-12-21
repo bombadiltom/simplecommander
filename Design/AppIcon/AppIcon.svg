@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f5bea"/><stop offset="1" stop-color="#0b1c7a"/></linearGradient>
+  <linearGradient id="pane" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a0a9a"/><stop offset="1" stop-color="#000070"/></linearGradient>
+  <linearGradient id="arrow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff27a"/><stop offset="1" stop-color="#ffc21a"/></linearGradient>
+  <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="12" stdDeviation="14" flood-color="#000" flood-opacity="0.35"/></filter>
+  <filter id="ashadow" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#000830" flood-opacity="0.55"/></filter>
+  <clipPath id="sq"><rect x="100" y="100" width="824" height="824" rx="185"/></clipPath>
+</defs>
+<rect x="100" y="100" width="824" height="824" rx="185" fill="url(#bg)" filter="url(#shadow)"/>
+<g clip-path="url(#sq)"><ellipse cx="512" cy="90" rx="560" ry="260" fill="#ffffff" opacity="0.10"/></g>
+<rect x="176" y="214" width="320" height="596" rx="26" fill="url(#pane)" stroke="#33e6ff" stroke-width="10"/>
+<rect x="528" y="214" width="320" height="596" rx="26" fill="url(#pane)" stroke="#33e6ff" stroke-width="10"/>
+<rect x="206" y="252" width="110" height="22" rx="11" fill="#ffe24d"/>
+<rect x="176" y="296" width="320" height="6" fill="#33e6ff" opacity="0.8"/>
+<rect x="558" y="252" width="110" height="22" rx="11" fill="#ffe24d"/>
+<rect x="528" y="296" width="320" height="6" fill="#33e6ff" opacity="0.8"/>
+<rect x="206" y="330" width="200" height="22" rx="11.0" fill="#bfefff" opacity="0.85"/><rect x="206" y="388" width="150" height="22" rx="11.0" fill="#bfefff" opacity="0.85"/><rect x="206" y="446" width="230" height="22" rx="11.0" fill="#bfefff" opacity="0.85"/><rect x="206" y="562" width="180" height="22" rx="11.0" fill="#bfefff" opacity="0.85"/><rect x="206" y="620" width="120" height="22" rx="11.0" fill="#bfefff" opacity="0.85"/><rect x="206" y="678" width="210" height="22" rx="11.0" fill="#bfefff" opacity="0.85"/><rect x="206" y="736" width="160" height="22" rx="11.0" fill="#bfefff" opacity="0.85"/>
+<rect x="558" y="330" width="170" height="22" rx="11.0" fill="#bfefff" opacity="0.85"/><rect x="558" y="388" width="230" height="22" rx="11.0" fill="#bfefff" opacity="0.85"/><rect x="558" y="446" width="140" height="22" rx="11.0" fill="#bfefff" opacity="0.85"/><rect x="558" y="504" width="200" height="22" rx="11.0" fill="#bfefff" opacity="0.85"/><rect x="558" y="620" width="190" height="22" rx="11.0" fill="#bfefff" opacity="0.85"/><rect x="558" y="678" width="120" height="22" rx="11.0" fill="#bfefff" opacity="0.85"/><rect x="558" y="736" width="220" height="22" rx="11.0" fill="#bfefff" opacity="0.85"/>
+<rect x="181" y="501" width="310" height="50" fill="#14b8b8"/>
+<rect x="206" y="515" width="190" height="22" rx="11" fill="#ffffff"/>
+<path d="M 330 455 H 560 V 380 L 760 526 L 560 672 V 597 H 330 Z" fill="url(#arrow)" stroke="#5a3a00" stroke-width="12" stroke-linejoin="round" filter="url(#ashadow)"/>
+</svg>
