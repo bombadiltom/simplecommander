@@ -7,6 +7,7 @@
 #include <Utility/SystemInformation.h>
 #include <RoutedIO/RoutedIO.h>
 #include <RoutedIO/Log.h>
+#include <cstring>
 #include <optional>
 #include <vector>
 #include <iostream>
@@ -97,6 +98,58 @@ bool RoutedIO::IsHelperInstalled()
     return access(InstalledPath(), R_OK) == 0;
 }
 
+// Reads CFBundleVersion from the Info.plist that is linked into the helper's __TEXT,__info_plist section.
+static std::optional<std::string> HelperVersion(const char *_path)
+{
+    using nc::base::CFPtr;
+    const auto url = CFPtr<CFURLRef>::adopt(CFURLCreateFromFileSystemRepresentation(
+        nullptr, reinterpret_cast<const UInt8 *>(_path), static_cast<CFIndex>(std::strlen(_path)), false));
+    if( !url )
+        return std::nullopt;
+    const auto info = CFPtr<CFDictionaryRef>::adopt(CFBundleCopyInfoDictionaryForURL(url.get()));
+    if( !info )
+        return std::nullopt;
+    const void *const version = CFDictionaryGetValue(info.get(), kCFBundleVersionKey);
+    if( !version || CFGetTypeID(version) != CFStringGetTypeID() )
+        return std::nullopt;
+    return nc::base::CFStringGetUTF8StdString(static_cast<CFStringRef>(version));
+}
+
+// Checks the helper's code signature against the requirement this app declares for it in SMPrivilegedExecutables,
+// i.e. the same check launchd/SMJobBless would apply when installing it.
+static bool SatisfiesDeclaredRequirement(const char *_path)
+{
+    using nc::base::CFPtr;
+    const void *const executables =
+        CFBundleGetValueForInfoDictionaryKey(CFBundleGetMainBundle(), CFSTR("SMPrivilegedExecutables"));
+    if( !executables || CFGetTypeID(executables) != CFDictionaryGetTypeID() )
+        return false;
+    const void *const req_string = CFDictionaryGetValue(static_cast<CFDictionaryRef>(executables), g_HelperLabelCF);
+    if( !req_string || CFGetTypeID(req_string) != CFStringGetTypeID() )
+        return false;
+
+    SecRequirementRef req_input = nullptr;
+    if( SecRequirementCreateWithString(static_cast<CFStringRef>(req_string), kSecCSDefaultFlags, &req_input) !=
+        errSecSuccess )
+        return false;
+    const auto requirement = CFPtr<SecRequirementRef>::adopt(req_input);
+
+    const auto url = CFPtr<CFURLRef>::adopt(CFURLCreateFromFileSystemRepresentation(
+        nullptr, reinterpret_cast<const UInt8 *>(_path), static_cast<CFIndex>(std::strlen(_path)), false));
+    if( !url )
+        return false;
+    SecStaticCodeRef code_input = nullptr;
+    if( SecStaticCodeCreateWithPath(url.get(), kSecCSDefaultFlags, &code_input) != errSecSuccess )
+        return false;
+    const auto code = CFPtr<SecStaticCodeRef>::adopt(code_input);
+
+    return SecStaticCodeCheckValidity(code.get(), kSecCSDefaultFlags, requirement.get()) == errSecSuccess;
+}
+
+// SimpleCommander: every build re-signs the helper, so its bytes change even when its code doesn't. Comparing bytes
+// would re-install the helper (and ask for the admin password) after every app update. Instead, the installed helper
+// counts as current when it has the same version as the bundled one and is signed the way this app requires.
+// => Bump CFBundleVersion in PrivilegedIOHelper-Info.plist whenever the helper's code changes.
 bool RoutedIO::IsHelperCurrent()
 {
     auto inst = ReadFile(InstalledPath());
@@ -105,10 +158,24 @@ bool RoutedIO::IsHelperCurrent()
     if( !inst || !bund )
         return false;
 
-    if( inst->size() != bund->size() )
-        return false;
+    if( inst->size() == bund->size() && memcmp(inst->data(), bund->data(), inst->size()) == 0 )
+        return true;
 
-    return memcmp(inst->data(), bund->data(), inst->size()) == 0;
+    const auto inst_version = HelperVersion(InstalledPath());
+    const auto bund_version = HelperVersion(BundledPath());
+    if( !inst_version || !bund_version || *inst_version != *bund_version ) {
+        Log::Info("Privileged helper versions differ: installed={}, bundled={}",
+                  inst_version.value_or("?"),
+                  bund_version.value_or("?"));
+        return false;
+    }
+
+    if( !SatisfiesDeclaredRequirement(InstalledPath()) ) {
+        Log::Warn("The installed privileged helper doesn't satisfy the declared code signing requirement");
+        return false;
+    }
+
+    return true;
 }
 
 bool RoutedIO::TurnOn()
