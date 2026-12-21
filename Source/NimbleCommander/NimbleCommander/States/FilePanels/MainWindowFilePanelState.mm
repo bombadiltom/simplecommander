@@ -49,6 +49,7 @@ static const auto g_ConfigGoToActivation = "filePanel.general.goToButtonForcesPa
 static const auto g_ConfigInitialLeftPath = "filePanel.general.initialLeftPanelPath";
 static const auto g_ConfigInitialRightPath = "filePanel.general.initialRightPanelPath";
 static const auto g_ConfigGeneralShowTabs = "general.showTabs";
+static const auto g_ConfigGeneralShowVolumesBar = "general.showVolumesBar";
 static const auto g_ConfigRouteKeyboardInputIntoTerminal = "filePanel.general.routeKeyboardInputIntoTerminal";
 static const auto g_ResorationPanelsKey = "panels_v1";
 static const auto g_ResorationUIKey = "uiState";
@@ -95,6 +96,7 @@ static NSString *TitleForData(const data::Model *_data);
         m_OperationsPool = _pool.shared_from_this();
         m_OverlappedTerminal = std::make_unique<MainWindowFilePanelState_OverlappedTerminalSupport>();
         m_ShowTabs = GlobalConfig().GetBool(g_ConfigGeneralShowTabs);
+        m_ShowVolumesBar = GlobalConfig().GetBool(g_ConfigGeneralShowVolumesBar);
         m_QLPanelAdaptor = _ql_panel_adaptor;
 
         m_LeftPanelControllers.emplace_back(m_PanelFactory());
@@ -106,6 +108,7 @@ static NSString *TitleForData(const data::Model *_data);
         [self CreateControls];
 
         [self updateTabBarsVisibility];
+        [self setupVolumesBars];
         [self loadOverlappedTerminalSettingsAndRunIfNecessary];
 
         [self setupNotificationsCallbacks];
@@ -153,6 +156,8 @@ static NSString *TitleForData(const data::Model *_data);
 {
     m_ConfigTickets.emplace_back(
         GlobalConfig().Observe(g_ConfigGeneralShowTabs, nc::objc_callback(self, @selector(onShowTabsSettingChanged))));
+    m_ConfigTickets.emplace_back(GlobalConfig().Observe(
+        g_ConfigGeneralShowVolumesBar, nc::objc_callback(self, @selector(onShowVolumesBarSettingChanged))));
     m_ThemesObservationTicket = NCAppDelegate.me.themesManager.ObserveChanges(
         nc::ThemesManager::Notifications::FilePanelsGeneral, nc::objc_callback(self, @selector(onThemeChanged)));
 }
@@ -714,6 +719,7 @@ static nc::config::Value EncodeUIState(MainWindowFilePanelState *_state)
     }
 
     [self updateTabNameForController:_panel];
+    [self updateVolumesBarsHighlight];
 
     if( _panel.isUniform ) {
         if( m_FavoriteLocationsStorage )
@@ -893,6 +899,16 @@ static void AskAboutStoppingRunningOperations(NSWindow *_window, std::function<v
         dispatch_to_main_queue_after(1ms, [=] {
             m_ShowTabs = show;
             [self updateTabBarsVisibility];
+        });
+}
+
+- (void)onShowVolumesBarSettingChanged
+{
+    const bool show = GlobalConfig().GetBool(g_ConfigGeneralShowVolumesBar);
+    if( show != m_ShowVolumesBar )
+        dispatch_to_main_queue_after(1ms, [=] {
+            m_ShowVolumesBar = show;
+            [self updateVolumesBarsVisibility];
         });
 }
 
