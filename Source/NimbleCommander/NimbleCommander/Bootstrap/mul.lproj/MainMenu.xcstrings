@@ -584,19 +584,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Nimble Commander"
+            "value" : "SimpleCommander"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nimble Commander"
+            "value" : "SimpleCommander"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nimble Commander"
+            "value" : "SimpleCommander"
           }
         }
       }
@@ -608,19 +608,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Nimble Commander"
+            "value" : "SimpleCommander"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nimble Commander"
+            "value" : "SimpleCommander"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nimble Commander"
+            "value" : "SimpleCommander"
           }
         }
       }
@@ -632,19 +632,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "About Nimble Commander"
+            "value" : "About SimpleCommander"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "О Nimble Commander"
+            "value" : "О SimpleCommander"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "关于 Nimble Commander"
+            "value" : "关于 SimpleCommander"
           }
         }
       }
@@ -848,19 +848,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Hide Nimble Commander"
+            "value" : "Hide SimpleCommander"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Скрыть Nimble Commander"
+            "value" : "Скрыть SimpleCommander"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "隐藏 Nimble Commander"
+            "value" : "隐藏 SimpleCommander"
           }
         }
       }
@@ -872,19 +872,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Quit Nimble Commander"
+            "value" : "Quit SimpleCommander"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Завершить Nimble Commander"
+            "value" : "Завершить SimpleCommander"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "退出 Nimble Commander"
+            "value" : "退出 SimpleCommander"
           }
         }
       }
@@ -2864,19 +2864,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Nimble Commander Help"
+            "value" : "SimpleCommander Help"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Справка Nimble Commander"
+            "value" : "Справка SimpleCommander"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Nimble Commander 帮助"
+            "value" : "SimpleCommander 帮助"
           }
         }
       }

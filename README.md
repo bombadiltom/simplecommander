@@ -1,42 +1,87 @@
-[![Build and Test](https://github.com/mikekazakov/nimble-commander/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/mikekazakov/nimble-commander/actions/workflows/build.yml)
-[![Nightly Build](https://github.com/mikekazakov/nimble-commander/actions/workflows/nightly.yml/badge.svg?branch=main)](https://github.com/mikekazakov/nimble-commander/actions/workflows/nightly.yml)
+# SimpleCommander
 
-> [!IMPORTANT]
-> **Nimble Commander is no longer actively maintained**  
-> More details in the [discussion](https://github.com/mikekazakov/nimble-commander/discussions/756).
+SimpleCommander is a free dual-pane file manager for macOS, in the tradition of Norton Commander and Total Commander.
+It runs natively on Apple Silicon and Intel Macs (macOS 12 or later).
 
-# Nimble Commander
+> [!NOTE]
+> **SimpleCommander is a modified version of [Nimble Commander](https://github.com/mikekazakov/nimble-commander)**
+> by Michael Kazakov, which is no longer actively maintained.
+> This fork was started in December 2026 and is maintained independently by Tom Lorenz.
+> It is not affiliated with or endorsed by the original author.
+> Please report problems with SimpleCommander here, not to the Nimble Commander project.
+
 ![](Docs/nc.png)
-Nimble Commander is a free dual-pane file manager for macOS, designed with a focus on speed, keyboard-based navigation, and flexibility.  
-The project's aim is to blend the user experience of classic file managers from the '80s-'90s with the modern look and feel of Mac computers.  
-Visit the project's website at: https://magnumbytes.com.  
 
-# Getting Nimble Commander
+## Changes compared to Nimble Commander
 
-## Nightly Builds
-You can download the latest nightly build of the app from [GitHub Actions](https://github.com/mikekazakov/nimble-commander/actions/workflows/nightly.yml).  
-Go to the most recent integration and select the `nimble-commander-nightly` in the `Artifacts` section (a GitHub account is required).
+Based on Nimble Commander 1.9.0 (upstream commit `16cbd2d8f`). Changes since then:
 
-## Current Release
-Direct download link: https://magnumbytes.com/downloads/releases/nimble-commander.dmg.  
-Available on Mac App Store: https://itunes.apple.com/app/files-lite/id905202937?ls=1&mt=12.  
-Install via Homebrew: `brew install nimble-commander`.  
+* **Volumes bar** – a row of buttons above each file panel, one per mounted volume, like the drive bar in
+  Total Commander. Clicking a button opens that volume in the panel; the current volume is highlighted.
+  View > Show/Hide Volumes Bar turns it on or off.
+* **Copy Name / Copy Path** – both are always shown in the file context menu (Copy Path used to be hidden behind ⌥).
+* **Admin Mode at startup** – Admin Mode (privileged file operations) can turn on automatically when the app starts,
+  confirmed with Touch ID or the account password. Settings > General > Admin Mode.
+* **Own identity** – new app name, bundle identifier (`io.github.bombadiltom.SimpleCommander`) and privileged helper,
+  so SimpleCommander can be installed next to Nimble Commander without conflicts.
+* **No automatic updates** – the upstream Sparkle update feed is removed, since it would replace SimpleCommander
+  with Nimble Commander.
 
-## Past Releases
-Access all previous releases at https://github.com/mikekazakov/nimble-commander-releases. 
+The full list of changes is in the [Git history](https://github.com/bombadiltom/simplecommander/commits/main).
 
-# Documentation
-The user guide can be found here: [Help.md](Docs/Help.md).
+## Documentation
 
-# Changelog
-Details about each released version can be found in the [WHATS_NEW.md](WHATS_NEW.md) file.
+The user guide of Nimble Commander also applies to SimpleCommander: [Help.md](Docs/Help.md).
+Release notes of the upstream versions are in [WHATS_NEW.md](WHATS_NEW.md).
 
-# Building from Source
-For build instructions and an overview of the source code, please refer to the [Building.md](Docs/Building.md) document.
+## Building from Source
 
-# Contributing to the Project
-Your contributions are welcome and greatly appreciated! For guidelines on how to contribute, including reporting bugs, suggesting features, and submitting code changes, please see the [CONTRIBUTING.md](CONTRIBUTING.md) file.
+You need Xcode 27.2 or later. General notes on the code base are in [Building.md](Docs/Building.md).
 
-# License
-Copyright (C) 2013-2026 Michael Kazakov (mike.kazakov@gmail.com)  
-The source code is distributed under GNU General Public License version 3.
+**Unsigned build** (quickest; everything works except Admin Mode):
+
+```sh
+xcodebuild -project Source/NimbleCommander/NimbleCommander.xcodeproj \
+  -scheme NimbleCommander-Unsigned -configuration Release \
+  -derivedDataPath build/DerivedData ONLY_ACTIVE_ARCH=NO \
+  CODE_SIGNING_ALLOWED=NO CODE_SIGN_IDENTITY= DEVELOPMENT_TEAM= build
+```
+
+**Signed build with Admin Mode** (`NimbleCommander-NonMAS` scheme, produces `SimpleCommander.app`):
+Admin Mode uses a privileged helper, which macOS only installs for apps signed with a Developer ID certificate.
+The project is set up for the maintainer's certificate. To sign with your own, replace the team ID `K6QN2C7Q55`
+and the certificate name `Developer ID Application: Tom Lorenz (K6QN2C7Q55)` in:
+
+* `Source/NimbleCommander/NimbleCommander.xcodeproj/project.pbxproj` (`DEVELOPMENT_TEAM`)
+* `Source/NimbleCommander/NimbleCommander/Resources/NimbleCommander-NonMAS-Info.plist` (`SMPrivilegedExecutables`)
+* `Source/RoutedIO/source/PrivilegedIOHelper-Info.plist` (`SMAuthorizedClients`)
+* `Source/RoutedIO/source/PrivilegedIOHelper.cpp` (`g_SignatureRequirement`)
+
+Then build:
+
+```sh
+xcodebuild -project Source/NimbleCommander/NimbleCommander.xcodeproj \
+  -scheme NimbleCommander-NonMAS -configuration Release \
+  -derivedDataPath build/DerivedData ONLY_ACTIVE_ARCH=NO build
+```
+
+Both builds are universal binaries (Apple Silicon and Intel).
+
+## Contributing
+
+Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for the coding guidelines inherited from
+Nimble Commander.
+
+## License
+
+SimpleCommander is free software, distributed under the
+[GNU General Public License version 3](LICENSE.md), the same license as Nimble Commander.
+
+* Copyright (C) 2013-2026 Michael Kazakov (original Nimble Commander)
+* Modifications Copyright (C) 2026 Tom Lorenz
+
+This program comes with ABSOLUTELY NO WARRANTY. Bundled third-party libraries keep their own licenses,
+see [3rd_Party](3rd_Party/README.md).
+
+"Nimble Commander" is the name of the original project. SimpleCommander is an independent fork of it; texts inside
+the app that still mention Nimble Commander refer to that origin.
