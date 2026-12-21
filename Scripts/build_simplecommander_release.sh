@@ -40,6 +40,20 @@ SPARKLE="${APP}/Contents/Frameworks/Sparkle.framework"
 "${SIGN[@]}" "${SPARKLE}/Versions/B/Autoupdate"
 "${SIGN[@]}" "${SPARKLE}/Versions/B/Updater.app"
 "${SIGN[@]}" "${SPARKLE}"
+
+# The privileged helper and the XPC services come from sub-projects whose signatures the build may reuse, still with
+# the get-task-allow (debugging) entitlement. Re-sign them with the same entitlements minus that one.
+echo "==> Removing get-task-allow from nested code"
+for NESTED in "${APP}/Contents/Library/LaunchServices/"* "${APP}/Contents/XPCServices/"*.xpc; do
+    ENT_FILE="${OUT_DIR}/nested.entitlements"
+    codesign -d --entitlements - --xml "${NESTED}" >| "${ENT_FILE}" 2>/dev/null || true
+    [[ -s "${ENT_FILE}" ]] || printf '<?xml version="1.0" encoding="UTF-8"?>\n<plist version="1.0"><dict/></plist>\n' >| "${ENT_FILE}"
+    /usr/libexec/PlistBuddy -c "Delete :com.apple.security.get-task-allow" "${ENT_FILE}" 2>/dev/null || true
+    /usr/libexec/PlistBuddy -c "Delete :com.apple.application-identifier" "${ENT_FILE}" 2>/dev/null || true
+    "${SIGN[@]}" --preserve-metadata=identifier,requirements --entitlements "${ENT_FILE}" "${NESTED}"
+    rm -f "${ENT_FILE}"
+done
+
 "${SIGN[@]}" --preserve-metadata=entitlements,requirements "${APP}"
 
 echo "==> Checking signatures"
@@ -54,6 +68,11 @@ find "${APP}/Contents" -type f -perm +111 -not -path "*/Resources/*" | while rea
     SIGNATURE=$(codesign -dvv "${BINARY}" 2>&1)
     if [[ "${SIGNATURE}" != *$'\nTimestamp='* ]]; then
         echo "error: no secure timestamp on ${BINARY#${APP}/}" >&2
+        exit 1
+    fi
+    ENTITLEMENTS=$(codesign -d --entitlements - --xml "${BINARY}" 2>/dev/null)
+    if [[ "${ENTITLEMENTS}" == *get-task-allow* ]]; then
+        echo "error: ${BINARY#${APP}/} has the get-task-allow entitlement" >&2
         exit 1
     fi
 done
