@@ -3,6 +3,10 @@
 SimpleCommander is a fork of Nimble Commander. Its own changes are listed first; the Nimble Commander releases it is
 based on follow below.
 
+## SimpleCommander 1.0.1 (21 Dec 2026)
+- Hidden files (names starting with a dot, and files macOS marks as hidden) are no longer shown by default, as in
+  Finder. View > Show Hidden Files turns them on per panel.
+
 ## SimpleCommander 1.0.0 (21 Dec 2026)
 First release, based on Nimble Commander 1.9.0.
 - Available through Homebrew: `brew install --cask bombadiltom/tap/simplecommander`.

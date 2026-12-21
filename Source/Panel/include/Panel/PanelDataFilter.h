@@ -46,7 +46,7 @@ struct TextualFilter {
 
 struct HardFilter {
     TextualFilter text = TextualFilter::NoFilter();
-    bool show_hidden = true;
+    bool show_hidden = false; // SimpleCommander: hidden files are hidden by default, as in Finder
     bool IsValidItem(const VFSListingItem &_item, QuickSearchHighlight &_found_range) const;
     [[nodiscard]] bool IsFiltering() const noexcept;
     bool operator==(const HardFilter &_r) const noexcept = default;
