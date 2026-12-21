@@ -32,6 +32,15 @@ private:
     const std::vector<VFSListingItem> &m_Items;
 };
 
+struct CopyName final : PanelAction {
+    explicit CopyName(const std::vector<VFSListingItem> &_items);
+    [[nodiscard]] bool ValidateMenuItem(PanelController *_source, NSMenuItem *_item) const override;
+    void Perform(PanelController *_source, id _sender) const override;
+
+private:
+    const std::vector<VFSListingItem> &m_Items;
+};
+
 } // namespace context
 
 } // namespace nc::panel::actions

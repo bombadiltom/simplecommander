@@ -74,16 +74,14 @@ context::CopyPathname::CopyPathname(const std::vector<VFSListingItem> &_items) :
 bool context::CopyPathname::ValidateMenuItem([[maybe_unused]] PanelController *_source, NSMenuItem *_item) const
 {
     if( m_Items.size() > 1 ) {
-        _item.title = [NSString stringWithFormat:NSLocalizedStringFromTable(@"Copy %lu Items as Pathnames",
-                                                                            @"FilePanelsContextMenu",
-                                                                            "Copy many items as plain-text pathnames"),
-                                                 m_Items.size()];
+        _item.title = [NSString
+            stringWithFormat:NSLocalizedStringFromTable(
+                                 @"Copy %lu Paths", @"FilePanelsContextMenu", "Copy many items as plain-text pathnames"),
+                             m_Items.size()];
     }
     else {
-        _item.title = [NSString stringWithFormat:NSLocalizedStringFromTable(@"Copy “%@” as Pathname",
-                                                                            @"FilePanelsContextMenu",
-                                                                            "Copy one item as a plain-text pathname"),
-                                                 m_Items.front().DisplayNameNS()];
+        _item.title =
+            NSLocalizedStringFromTable(@"Copy Path", @"FilePanelsContextMenu", "Copy one item as a plain-text pathname");
     }
     return Predicate(_source);
 }
@@ -91,6 +89,32 @@ bool context::CopyPathname::ValidateMenuItem([[maybe_unused]] PanelController *_
 void context::CopyPathname::Perform([[maybe_unused]] PanelController *_source, id /*_sender*/) const
 {
     WriteSingleStringToClipboard(JoinItemStrings(m_Items, [](const auto &item) { return item.Path(); }));
+}
+
+context::CopyName::CopyName(const std::vector<VFSListingItem> &_items) : m_Items(_items)
+{
+    if( _items.empty() )
+        throw std::invalid_argument("CopyName was made with empty items set");
+}
+
+bool context::CopyName::ValidateMenuItem([[maybe_unused]] PanelController *_source, NSMenuItem *_item) const
+{
+    if( m_Items.size() > 1 ) {
+        _item.title = [NSString
+            stringWithFormat:NSLocalizedStringFromTable(
+                                 @"Copy %lu Names", @"FilePanelsContextMenu", "Copy many items as plain-text filenames"),
+                             m_Items.size()];
+    }
+    else {
+        _item.title =
+            NSLocalizedStringFromTable(@"Copy Name", @"FilePanelsContextMenu", "Copy one item as a plain-text filename");
+    }
+    return Predicate(_source);
+}
+
+void context::CopyName::Perform([[maybe_unused]] PanelController *_source, id /*_sender*/) const
+{
+    WriteSingleStringToClipboard(JoinItemStrings(m_Items, [](const auto &item) { return item.Filename(); }));
 }
 
 } // namespace nc::panel::actions
