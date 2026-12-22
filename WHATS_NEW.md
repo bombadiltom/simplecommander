@@ -3,6 +3,10 @@
 SimpleCommander is a fork of Nimble Commander. Its own changes are listed first; the Nimble Commander releases it is
 based on follow below.
 
+## SimpleCommander 1.0.2 (22 Dec 2026)
+- Admin Mode no longer turns on at startup by default. Settings > General > Admin Mode turns it on for every launch,
+  and the SimpleCommander menu turns it on for the current one.
+
 ## SimpleCommander 1.0.1 (21 Dec 2026)
 - Hidden files (names starting with a dot, and files macOS marks as hidden) are no longer shown by default, as in
   Finder. View > Show Hidden Files turns them on per panel.

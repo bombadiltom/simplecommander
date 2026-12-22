@@ -23,7 +23,7 @@ Based on Nimble Commander 1.9.0 (upstream commit `16cbd2d8f`). Changes since the
 * **Classic look by default** – the Classic theme (also for automatic light/dark switching) and the Full view are
   the defaults, and the Name column in list views stretches to the full panel width. Hidden files are hidden by default, as in Finder.
 * **Admin Mode at startup** – Admin Mode (privileged file operations) can turn on automatically when the app starts,
-  confirmed with Touch ID or the account password. Settings > General > Admin Mode.
+  confirmed with Touch ID or the account password. Off by default; turn it on in Settings > General > Admin Mode.
 * **Own identity** – new app name, app icon, bundle identifier (`io.github.bombadiltom.SimpleCommander`) and privileged helper,
   so SimpleCommander can be installed next to Nimble Commander without conflicts.
 * **No automatic updates** – the upstream Sparkle update feed is removed, since it would replace SimpleCommander
