@@ -213,6 +213,22 @@ public:
 
     [[nodiscard]] std::string VerboseDirectoryFullPath() const;
 
+    // A folder which is a part of the string returned by VerboseDirectoryFullPath().
+    struct VerbosePathPart {
+        size_t offset = 0;    // Position in the verbose path, in bytes
+        size_t length = 0;    // Length in the verbose path, in bytes. Includes the trailing slash.
+        std::string filename; // Name of the folder, archive etc. in its parent folder. Empty for a topmost root.
+        VFSHostPtr host;      // Filesystem this folder is located in
+        std::string path;     // Path of this folder inside the host
+    };
+
+    /**
+     * Splits the verbose path into the folders it consists of, from the topmost one to the current directory.
+     * Goes through all nested filesystems, i.e. an archive is represented by its root directory.
+     * Returns an empty vector for non-uniform listings.
+     */
+    [[nodiscard]] std::vector<VerbosePathPart> VerboseDirectoryPathParts() const;
+
     // sorting
     void SetSortMode(SortMode _mode);
     [[nodiscard]] SortMode SortMode() const;

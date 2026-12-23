@@ -375,6 +375,66 @@ std::string Model::DirectoryPathShort() const
     return "";
 }
 
+std::vector<Model::VerbosePathPart> Model::VerboseDirectoryPathParts() const
+{
+    if( !m_Listing || !m_Listing->IsUniform() )
+        return {};
+
+    std::vector<VFSHostPtr> hosts; // from the innermost to the outermost
+    for( VFSHostPtr host = m_Listing->Host(); host; host = host->Parent() )
+        hosts.emplace_back(host);
+
+    std::vector<VerbosePathPart> parts;
+    size_t offset = 0; // current position in the verbose path
+
+    // Adds the folders of an absolute path located in _host.
+    const auto append_path = [&](const std::string_view _path, const VFSHostPtr &_host) {
+        size_t pos = 0;
+        while( pos < _path.length() ) {
+            const size_t slash = _path.find('/', pos);
+            const size_t end = slash == std::string_view::npos ? _path.length() : slash + 1;
+            const std::string_view name = _path.substr(pos, (slash == std::string_view::npos ? end : slash) - pos);
+            if( !name.empty() )
+                parts.push_back({.offset = offset + pos,
+                                 .length = end - pos,
+                                 .filename = std::string(name),
+                                 .host = _host,
+                                 .path = std::string(_path.substr(0, end))});
+            else if( pos == 0 && (parts.empty() || parts.back().host != _host) )
+                parts.push_back({.offset = offset, .length = end, .filename = "", .host = _host, .path = "/"});
+            else if( !parts.empty() )
+                parts.back().length += end - pos; // the root was already added, or this is a doubled slash
+            pos = end;
+        }
+        offset += _path.length();
+    };
+
+    for( auto it = hosts.rbegin(); it != hosts.rend(); ++it ) {
+        const VFSHostPtr &host = *it;
+        const VFSConfiguration configuration = host->Configuration();
+        const std::string_view verbose = configuration.VerboseJunction();
+        const std::string_view junction = host->JunctionPath();
+        if( host->Parent() && junction.starts_with('/') && verbose.ends_with(junction) ) {
+            // This filesystem is mounted at a file of its parent, e.g. an archive.
+            offset += verbose.length() - junction.length();
+            append_path(junction, host->Parent());
+            // The last component is the file itself, which is the root directory of this filesystem.
+            parts.back().host = host;
+            parts.back().path = "/";
+        }
+        else if( !verbose.empty() ) {
+            // A standalone filesystem, e.g. a server.
+            parts.push_back({.offset = offset, .length = verbose.length(), .filename = "", .host = host, .path = "/"});
+            offset += verbose.length();
+        }
+    }
+    append_path(m_Listing->Directory(), m_Listing->Host());
+    if( !m_Listing->Directory().ends_with('/') && !parts.empty() )
+        ++parts.back().length; // VerboseDirectoryFullPath() adds a trailing slash
+
+    return parts;
+}
+
 std::string Model::VerboseDirectoryFullPath() const
 {
     if( !m_Listing || !m_Listing->IsUniform() )

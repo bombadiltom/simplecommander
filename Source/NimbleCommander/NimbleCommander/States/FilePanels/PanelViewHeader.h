@@ -3,6 +3,8 @@
 
 #include <Panel/PanelDataSortMode.h>
 #include "PanelViewHeaderTheme.h"
+#include <functional>
+#include <vector>
 
 @interface NCPanelViewHeader : NSView <NSTextFieldDelegate>
 
@@ -10,7 +12,11 @@
 - (id)initWithFrame:(NSRect)frameRect theme:(std::unique_ptr<nc::panel::HeaderTheme>)_theme;
 
 // Updates header title according to the new path. Should be called by controller when path is changed.
-- (void)setPath:(NSString *)_path;
+// _clickable_parts are the ranges of _path which react to clicks, sorted and not overlapping.
+- (void)setPath:(NSString *)_path clickableParts:(std::vector<NSRange>)_clickable_parts;
+
+// Called by the view when one of the clickable parts of the path was clicked, with the index of this part.
+@property(nonatomic) std::function<void(size_t _part)> pathPartClickCallback;
 
 // Progress indicator located in the header. Shown only when displaying activity.
 @property(nonatomic, readonly) NSProgressIndicator *busyIndicator;

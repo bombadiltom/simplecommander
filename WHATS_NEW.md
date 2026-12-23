@@ -3,6 +3,10 @@
 SimpleCommander is a fork of Nimble Commander. Its own changes are listed first; the Nimble Commander releases it is
 based on follow below.
 
+## SimpleCommander 1.0.3 (23 Dec 2026)
+- The folders in the path above a panel are now clickable: a click goes to that folder and focuses the one you came
+  from. Also works inside archives and on servers.
+
 ## SimpleCommander 1.0.2 (22 Dec 2026)
 - Admin Mode no longer turns on at startup by default. Settings > General > Admin Mode turns it on for every launch,
   and the SimpleCommander menu turns it on for the current one.

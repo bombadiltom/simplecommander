@@ -76,6 +76,37 @@ VFSListingPtr ProduceNonUniformDummyListing(const std::vector<std::tuple<std::st
     return VFSListing::Build(std::move(l));
 }
 
+// A filesystem which only has an address
+struct AddressedHost final : VFSHost {
+    struct Config {
+        std::string junction;
+        std::string verbose;
+        [[nodiscard]] static const char *Tag() { return "addressed"; }
+        [[nodiscard]] const char *Junction() const { return junction.c_str(); }
+        [[nodiscard]] const char *VerboseJunction() const { return verbose.c_str(); }
+        bool operator==(const Config &) const = default;
+    };
+    AddressedHost(const std::string &_junction, const std::string &_verbose, const VFSHostPtr &_parent)
+        : VFSHost(_junction, _parent, "addressed"), config{Config{.junction = _junction, .verbose = _verbose}}
+    {
+    }
+    [[nodiscard]] VFSConfiguration Configuration() const override { return config; }
+    VFSConfiguration config;
+};
+
+VFSListingPtr ProduceEmptyListing(const VFSHostPtr &_host, const std::string &_directory)
+{
+    vfs::ListingInput l;
+    l.directories.reset(variable_container<>::type::common);
+    l.directories[0] = _directory;
+    l.hosts.reset(variable_container<>::type::common);
+    l.hosts[0] = _host;
+    l.filenames.emplace_back("..");
+    l.unix_modes.emplace_back(S_IRUSR | S_IFDIR);
+    l.unix_types.emplace_back(DT_DIR);
+    return VFSListing::Build(std::move(l));
+}
+
 TEST_CASE(PREFIX "Empty model")
 {
     const Model model;
@@ -753,6 +784,69 @@ TEST_CASE(PREFIX "ReLoad a temporary listing")
         CHECK(data.SortedIndexForName("bark.txt") == -1);
         CHECK(data.SortedIndexForName("meow.txt") == -1);
     }
+}
+
+TEST_CASE(PREFIX "VerboseDirectoryPathParts")
+{
+    struct Expected {
+        std::string text;
+        std::string filename;
+        VFSHostPtr host;
+        std::string path;
+    };
+    const VFSHostPtr native = std::make_shared<AddressedHost>("", "", nullptr);
+    const VFSHostPtr zip = std::make_shared<AddressedHost>("/a/b.zip", "/a/b.zip", native);
+    const VFSHostPtr nested = std::make_shared<AddressedHost>("/c/d.tar", "/c/d.tar", zip);
+    const VFSHostPtr xattr = std::make_shared<AddressedHost>("/a/f", "[xattr]:/a/f", native);
+    const VFSHostPtr server = std::make_shared<AddressedHost>("host", "sftp://me@host", nullptr);
+    const VFSHostPtr remote_zip = std::make_shared<AddressedHost>("/z.zip", "/z.zip", server);
+
+    const auto check = [](const VFSHostPtr &_host, const std::string &_dir, const std::vector<Expected> &_expected) {
+        data::Model data;
+        data.Load(ProduceEmptyListing(_host, _dir), data::Model::PanelType::Directory);
+        const std::string verbose = data.VerboseDirectoryFullPath();
+        INFO(verbose);
+        const auto parts = data.VerboseDirectoryPathParts();
+        REQUIRE(parts.size() == _expected.size());
+        for( size_t i = 0; i < parts.size(); ++i ) {
+            CHECK(verbose.substr(parts[i].offset, parts[i].length) == _expected[i].text);
+            CHECK(parts[i].filename == _expected[i].filename);
+            CHECK(parts[i].host == _expected[i].host);
+            CHECK(parts[i].path == _expected[i].path);
+        }
+        CHECK(parts.back().offset + parts.back().length == verbose.length());
+    };
+
+    check(native, "/", {{"/", "", native, "/"}});
+    check(native,
+          "/Volumes/home/Ärzte/",
+          {{"/", "", native, "/"},
+           {"Volumes/", "Volumes", native, "/Volumes/"},
+           {"home/", "home", native, "/Volumes/home/"},
+           {"Ärzte/", "Ärzte", native, "/Volumes/home/Ärzte/"}});
+    check(zip,
+          "/x/",
+          {{"/", "", native, "/"}, {"a/", "a", native, "/a/"}, {"b.zip/", "b.zip", zip, "/"}, {"x/", "x", zip, "/x/"}});
+    check(nested,
+          "/",
+          {{"/", "", native, "/"},
+           {"a/", "a", native, "/a/"},
+           {"b.zip/", "b.zip", zip, "/"},
+           {"c/", "c", zip, "/c/"},
+           {"d.tar/", "d.tar", nested, "/"}});
+    check(xattr, "/", {{"/", "", native, "/"}, {"a/", "a", native, "/a/"}, {"f/", "f", xattr, "/"}});
+    check(server, "/", {{"sftp://me@host/", "", server, "/"}});
+    check(server,
+          "/home/me/",
+          {{"sftp://me@host/", "", server, "/"},
+           {"home/", "home", server, "/home/"},
+           {"me/", "me", server, "/home/me/"}});
+    check(remote_zip, "/", {{"sftp://me@host/", "", server, "/"}, {"z.zip/", "z.zip", remote_zip, "/"}});
+
+    data::Model non_uniform;
+    non_uniform.Load(ProduceNonUniformDummyListing({{"/a/", "1", 0}, {"/b/", "2", 0}}),
+                     data::Model::PanelType::Temporary);
+    CHECK(non_uniform.VerboseDirectoryPathParts().empty());
 }
 
 } // namespace

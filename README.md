@@ -22,6 +22,7 @@ Based on Nimble Commander 1.9.0 (upstream commit `16cbd2d8f`). Changes since the
 * **Copy Name / Copy Path** – both are always shown in the file context menu (Copy Path used to be hidden behind ⌥).
 * **Classic look by default** – the Classic theme (also for automatic light/dark switching) and the Full view are
   the defaults, and the Name column in list views stretches to the full panel width. Hidden files are hidden by default, as in Finder.
+* **Clickable path** – click a folder in the path above a panel to go up to it, also out of archives.
 * **Admin Mode at startup** – Admin Mode (privileged file operations) can turn on automatically when the app starts,
   confirmed with Touch ID or the account password. Off by default; turn it on in Settings > General > Admin Mode.
 * **Own identity** – new app name, app icon, bundle identifier (`io.github.bombadiltom.SimpleCommander`) and privileged helper,

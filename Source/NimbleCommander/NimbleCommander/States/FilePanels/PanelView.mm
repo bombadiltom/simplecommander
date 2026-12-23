@@ -102,6 +102,10 @@ struct StateStorage {
             if( PanelView *const strong_self = weak_self )
                 [strong_self.controller changeSortingModeTo:_sm];
         };
+        m_HeaderView.pathPartClickCallback = [weak_self](size_t _part) {
+            if( PanelView *const strong_self = weak_self )
+                [strong_self goToPathPart:_part];
+        };
         [self addSubview:m_HeaderView];
 
         m_FooterView = _footer;
@@ -1054,8 +1058,48 @@ struct StateStorage {
     dispatch_assert_main_queue();
     if( m_HeaderTitle != headerTitle ) {
         m_HeaderTitle = headerTitle;
-        [m_HeaderView setPath:m_HeaderTitle];
+        [m_HeaderView setPath:m_HeaderTitle clickableParts:self.clickablePathParts];
     }
+}
+
+// Ranges of the folders above the current one in the header title.
+- (std::vector<NSRange>)clickablePathParts
+{
+    if( m_Data->Type() != data::Model::PanelType::Directory )
+        return {};
+
+    const std::string path = m_Data->VerboseDirectoryFullPath();
+    const auto utf16_length = [&](size_t _offset, size_t _length) {
+        return [NSString stringWithUTF8StdString:path.substr(_offset, _length)].length;
+    };
+
+    std::vector<NSRange> ranges;
+    const auto parts = m_Data->VerboseDirectoryPathParts();
+    for( size_t i = 0; i + 1 < parts.size(); ++i ) // the last one is the current directory
+        ranges.emplace_back(
+            NSMakeRange(utf16_length(0, parts[i].offset), utf16_length(parts[i].offset, parts[i].length)));
+
+    // Don't let anything be clickable if the path can't be displayed as is.
+    if( !ranges.empty() && NSMaxRange(ranges.back()) > m_HeaderTitle.length )
+        return {};
+    return ranges;
+}
+
+- (void)goToPathPart:(size_t)_part
+{
+    const auto parts = m_Data->VerboseDirectoryPathParts();
+    if( _part + 1 >= parts.size() )
+        return;
+
+    const auto request = std::make_shared<DirectoryChangeRequest>();
+    request->RequestedDirectory = parts[_part].path;
+    request->VFS = parts[_part].host;
+    request->RequestFocusedEntry = parts[_part + 1].filename; // focus the folder we came from
+    request->LoadPreviousViewState = true;
+    request->PerformAsynchronous = true;
+    request->InitiatedByUser = true;
+    std::ignore = [self.controller GoToDirWithContext:request];
+    [self.window makeFirstResponder:self];
 }
 
 - (NSString *)headerTitle

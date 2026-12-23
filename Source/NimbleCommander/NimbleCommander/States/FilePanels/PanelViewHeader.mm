@@ -3,6 +3,10 @@
 #include <Utility/Layout.h>
 #include <Utility/ObjCpp.h>
 #include <Utility/ColoredSeparatorLine.h>
+#include <Base/CFPtr.h>
+#include <CoreText/CoreText.h>
+#include <algorithm>
+#include <optional>
 
 using namespace nc::panel;
 
@@ -11,12 +15,19 @@ static void ChangeButtonAttrString(NSButton *_button, NSColor *_new_color, NSFon
 static void ChangeAttributedTitle(NSButton *_button, NSString *_new_text);
 static bool IsDark(NSColor *_color);
 
+// Shows the path and lets a user click on its parts. The part under the mouse cursor is underlined.
+@interface NCPanelViewHeaderPathField : NSTextField
+@property(nonatomic) std::function<void(size_t)> clickCallback;
+- (void)setPath:(NSString *)_path clickableParts:(std::vector<NSRange>)_parts;
+- (void)setFont:(NSFont *)_font color:(NSColor *)_color;
+@end
+
 @interface NCPanelViewHeader ()
 @property(nonatomic) IBOutlet NSMenu *sortMenuPopup;
 @end
 
 @implementation NCPanelViewHeader {
-    NSTextField *m_PathTextField;
+    NCPanelViewHeaderPathField *m_PathTextField;
     NSTextField *m_SearchTextField;
     NSTextField *m_SearchMatchesField;
     NSButton *m_SearchMagGlassButton;
@@ -50,7 +61,7 @@ static bool IsDark(NSColor *_color);
         // NB! Don't use "single line mode" - it doesn't do what you expect.
         // https://stackoverflow.com/questions/36179012/nstextfield-non-system-font-content-clipped-when-usessinglelinemode-is-true
 
-        m_PathTextField = [[NSTextField alloc] initWithFrame:NSRect()];
+        m_PathTextField = [[NCPanelViewHeaderPathField alloc] initWithFrame:NSRect()];
         m_PathTextField.translatesAutoresizingMaskIntoConstraints = false;
         m_PathTextField.stringValue = @"";
         m_PathTextField.bordered = false;
@@ -149,7 +160,6 @@ static bool IsDark(NSColor *_color);
 - (void)setupAppearance
 {
     NSFont *const font = m_Theme->Font();
-    m_PathTextField.font = font;
     m_SearchTextField.font = font;
     m_SearchMatchesField.font = font;
 
@@ -159,7 +169,7 @@ static bool IsDark(NSColor *_color);
     m_Background = active ? m_Theme->ActiveBackgroundColor() : m_Theme->InactiveBackgroundColor();
 
     NSColor *text_color = active ? m_Theme->ActiveTextColor() : m_Theme->TextColor();
-    m_PathTextField.textColor = text_color;
+    [m_PathTextField setFont:font color:text_color];
     m_SearchTextField.textColor = text_color;
     m_SearchMatchesField.textColor = text_color;
 
@@ -244,9 +254,19 @@ static bool IsDark(NSColor *_color);
     }
 }
 
-- (void)setPath:(NSString *)_path
+- (void)setPath:(NSString *)_path clickableParts:(std::vector<NSRange>)_clickable_parts
 {
-    m_PathTextField.stringValue = _path;
+    [m_PathTextField setPath:_path clickableParts:std::move(_clickable_parts)];
+}
+
+- (void)setPathPartClickCallback:(std::function<void(size_t)>)_callback
+{
+    m_PathTextField.clickCallback = std::move(_callback);
+}
+
+- (std::function<void(size_t)>)pathPartClickCallback
+{
+    return m_PathTextField.clickCallback;
 }
 
 - (void)setupBindings
@@ -466,6 +486,224 @@ static bool IsDark(NSColor *_color);
     }
 
     [super cancelOperation:_sender];
+}
+
+@end
+
+static double LineWidth(NSAttributedString *_text)
+{
+    const auto line =
+        nc::base::CFPtr<CTLineRef>::adopt(CTLineCreateWithAttributedString((__bridge CFAttributedStringRef)_text));
+    return CTLineGetTypographicBounds(line.get(), nullptr, nullptr, nullptr);
+}
+
+@implementation NCPanelViewHeaderPathField {
+    std::vector<NSRange> m_Parts;
+    std::optional<size_t> m_HoveredPart;
+    std::function<void(size_t)> m_ClickCallback;
+    NSString *m_Path;
+    NSUInteger m_HiddenLength; // how many characters at the beginning of the path are replaced with an ellipsis
+    NSTrackingArea *m_TrackingArea;
+}
+@synthesize clickCallback = m_ClickCallback;
+
+- (void)setPath:(NSString *)_path clickableParts:(std::vector<NSRange>)_parts
+{
+    m_Path = _path;
+    m_Parts = std::move(_parts);
+    m_HoveredPart = std::nullopt;
+    [self updateText];
+    [self.window invalidateCursorRectsForView:self];
+}
+
+- (void)setFont:(NSFont *)_font color:(NSColor *)_color
+{
+    self.font = _font;
+    self.textColor = _color;
+    [self updateText];
+    [self.window invalidateCursorRectsForView:self];
+}
+
+- (NSAttributedString *)attributedString:(NSString *)_string
+{
+    NSMutableParagraphStyle *const style = [[NSMutableParagraphStyle alloc] init];
+    style.alignment = self.alignment;
+    style.lineBreakMode = self.lineBreakMode;
+    return [[NSAttributedString alloc] initWithString:_string
+                                           attributes:@{
+                                               NSFontAttributeName: self.font,
+                                               NSForegroundColorAttributeName: self.textColor,
+                                               NSParagraphStyleAttributeName: style
+                                           }];
+}
+
+// The area in which the cell places the text.
+- (NSRect)textArea
+{
+    const double text_inset = 2.; // text cells have a fixed padding on both sides
+    return NSInsetRect([self.cell drawingRectForBounds:self.bounds], text_inset, 0.);
+}
+
+// Displays the path. If it's too long then its beginning is replaced with an ellipsis. That's done here and not by the
+// cell, since it's not possible to find out which characters the cell has left and where exactly they are.
+- (void)updateText
+{
+    NSString *const path = m_Path ? m_Path : @"";
+    const double available = self.textArea.size.width - 1.; // don't let the cell truncate because of rounding
+    NSAttributedString *text = [self attributedString:path];
+    m_HiddenLength = 0;
+    if( available > 0. && LineWidth(text) > available ) {
+        // Find the fewest characters to hide.
+        NSUInteger fits = path.length;
+        NSUInteger too_long = 0;
+        while( fits - too_long > 1 ) {
+            const NSUInteger mid = too_long + ((fits - too_long) / 2);
+            if( LineWidth([self attributedString:[@"…" stringByAppendingString:[path substringFromIndex:mid]]]) >
+                available )
+                too_long = mid;
+            else
+                fits = mid;
+        }
+        // Don't cut a composed character in the middle.
+        if( fits < path.length ) {
+            const NSRange character = [path rangeOfComposedCharacterSequenceAtIndex:fits];
+            if( character.location != fits )
+                fits = NSMaxRange(character);
+        }
+        m_HiddenLength = fits;
+        text = [self attributedString:[@"…" stringByAppendingString:[path substringFromIndex:fits]]];
+    }
+
+    if( m_HoveredPart ) {
+        const NSRange range = [self displayedRangeOfPart:*m_HoveredPart];
+        if( range.length > 0 ) {
+            NSMutableAttributedString *const underlined = [text mutableCopy];
+            [underlined addAttribute:NSUnderlineStyleAttributeName value:@(NSUnderlineStyleSingle) range:range];
+            text = underlined;
+        }
+    }
+
+    if( ![self.attributedStringValue isEqualToAttributedString:text] )
+        self.attributedStringValue = text;
+    [self.cell setAccessibilityValue:path]; // always the full path
+}
+
+// Range in the displayed text, empty if the part is hidden.
+- (NSRange)displayedRangeOfPart:(size_t)_part
+{
+    const NSRange range = m_Parts[_part];
+    if( m_HiddenLength == 0 )
+        return range;
+    if( NSMaxRange(range) <= m_HiddenLength )
+        return NSMakeRange(0, 0);
+    const NSUInteger start = std::max(range.location, m_HiddenLength);
+    return NSMakeRange(start - m_HiddenLength + 1, NSMaxRange(range) - start); // +1 for the ellipsis
+}
+
+- (void)setFrameSize:(NSSize)_size
+{
+    const bool width_changed = _size.width != self.frame.size.width;
+    [super setFrameSize:_size];
+    if( width_changed )
+        [self updateText];
+}
+
+- (NSSize)intrinsicContentSize
+{
+    // The text adapts to the width of the view, not the other way around.
+    return NSMakeSize(NSViewNoIntrinsicMetric, super.intrinsicContentSize.height);
+}
+
+// Calculates where the clickable parts are displayed. Hidden parts have empty rectangles.
+- (std::vector<NSRect>)rectsOfParts
+{
+    std::vector<NSRect> rects(m_Parts.size(), NSZeroRect);
+    NSAttributedString *const text = self.attributedStringValue;
+    if( m_Parts.empty() || text.length == 0 )
+        return rects;
+
+    const auto line =
+        nc::base::CFPtr<CTLineRef>::adopt(CTLineCreateWithAttributedString((__bridge CFAttributedStringRef)text));
+    const double width = CTLineGetTypographicBounds(line.get(), nullptr, nullptr, nullptr);
+    const double origin = NSMidX(self.textArea) - (width / 2.); // the text is centered
+    for( size_t i = 0; i < m_Parts.size(); ++i ) {
+        const NSRange range = [self displayedRangeOfPart:i];
+        if( range.length == 0 )
+            continue;
+        const double start = CTLineGetOffsetForStringIndex(line.get(), static_cast<CFIndex>(range.location), nullptr);
+        const double end = CTLineGetOffsetForStringIndex(line.get(), static_cast<CFIndex>(NSMaxRange(range)), nullptr);
+        rects[i] = NSMakeRect(origin + start, 0., end - start, self.bounds.size.height);
+    }
+    // The root folder is a single slash, make it easier to hit.
+    if( !NSIsEmptyRect(rects.front()) ) {
+        const double extra = std::clamp(NSMinX(rects.front()), 0., 6.);
+        rects.front().origin.x -= extra;
+        rects.front().size.width += extra;
+    }
+    return rects;
+}
+
+- (std::optional<size_t>)partAtEvent:(NSEvent *)_event
+{
+    const NSPoint point = [self convertPoint:_event.locationInWindow fromView:nil];
+    const std::vector<NSRect> rects = [self rectsOfParts];
+    for( size_t i = 0; i < rects.size(); ++i )
+        if( NSPointInRect(point, rects[i]) )
+            return i;
+    return std::nullopt;
+}
+
+- (void)setHoveredPart:(std::optional<size_t>)_part
+{
+    if( m_HoveredPart == _part )
+        return;
+    m_HoveredPart = _part;
+    [self updateText];
+}
+
+- (void)resetCursorRects
+{
+    for( const NSRect &rect : [self rectsOfParts] )
+        if( !NSIsEmptyRect(rect) )
+            [self addCursorRect:rect cursor:NSCursor.pointingHandCursor];
+}
+
+- (void)updateTrackingAreas
+{
+    [super updateTrackingAreas];
+    if( m_TrackingArea )
+        [self removeTrackingArea:m_TrackingArea];
+    m_TrackingArea = [[NSTrackingArea alloc] initWithRect:NSZeroRect
+                                                  options:NSTrackingMouseEnteredAndExited | NSTrackingMouseMoved |
+                                                          NSTrackingActiveInKeyWindow | NSTrackingInVisibleRect
+                                                    owner:self
+                                                 userInfo:nil];
+    [self addTrackingArea:m_TrackingArea];
+}
+
+- (void)mouseMoved:(NSEvent *)_event
+{
+    [self setHoveredPart:[self partAtEvent:_event]];
+}
+
+- (void)mouseExited:(NSEvent *) [[maybe_unused]] _event
+{
+    [self setHoveredPart:std::nullopt];
+}
+
+- (void)mouseDown:(NSEvent *)_event
+{
+    const std::optional<size_t> part = [self partAtEvent:_event];
+    if( !part ) {
+        [super mouseDown:_event];
+        return;
+    }
+
+    // Act when the button is released over the same part, so that a click can be cancelled by moving away.
+    NSString *const path = m_Path;
+    NSEvent *const up = [self.window nextEventMatchingMask:NSEventMaskLeftMouseUp];
+    if( up && path == m_Path && [self partAtEvent:up] == part && m_ClickCallback )
+        m_ClickCallback(*part);
 }
 
 @end
